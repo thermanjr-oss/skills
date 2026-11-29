@@ -12,5 +12,7 @@ Copied from public GitHub repos (shallow clones, text files under 500 KB only). 
 | `scrapling` | D4Vinci/Scrapling |
 | `stop-slop` | hardikpandya/stop-slop |
 | `no-ai-slop` | petergyang/no-ai-slop |
+| `gstack` (tests removed) | garrytan/gstack |
+| 328 skills from its `skills/` dir | affaan-m/everything-claude-code (skills only, no hooks/commands/agents) |
 
-Not copied: garrytan/gstack and affaan-m/everything-claude-code (full harnesses with 70 and 1,000+ skills plus setup scripts), VoltAgent/awesome-design-md (DESIGN.md collection, no skill), ScrapeGraphAI/scrapegraph-ai (Python library, no skill).
+Note: gstack and ECC are full harnesses; their setup scripts, hooks and binaries were not run, so some skills that call `bin/` helpers will need their upstream setup. Not copied: VoltAgent/awesome-design-md (DESIGN.md collection, no skill), ScrapeGraphAI/scrapegraph-ai (Python library, no skill).
