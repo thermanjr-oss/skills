@@ -15,4 +15,7 @@ Copied from public GitHub repos (shallow clones, text files under 500 KB only). 
 | `gstack` (tests removed) | garrytan/gstack |
 | 328 skills from its `skills/` dir | affaan-m/everything-claude-code (skills only, no hooks/commands/agents) |
 
-Note: gstack and ECC are full harnesses; their setup scripts, hooks and binaries were not run, so some skills that call `bin/` helpers will need their upstream setup. Not copied: VoltAgent/awesome-design-md (DESIGN.md collection, no skill), ScrapeGraphAI/scrapegraph-ai (Python library, no skill).
+| `awesome-design-md` (SKILL.md written locally) | VoltAgent/awesome-design-md |
+| `scrapegraph` | ScrapeGraphAI/just-scrape |
+
+Note: gstack and ECC are full harnesses; their setup scripts, hooks and binaries were not run, so some skills that call `bin/` helpers will need their upstream setup. Not copied: the scrapegraph-ai Python library (install with pip).
