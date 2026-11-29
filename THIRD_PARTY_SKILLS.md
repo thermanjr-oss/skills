@@ -14,7 +14,6 @@ Copied from public GitHub repos (shallow clones, text files under 500 KB only). 
 | `no-ai-slop` | petergyang/no-ai-slop |
 | `gstack` (tests removed) | garrytan/gstack |
 | 328 skills from its `skills/` dir | affaan-m/everything-claude-code (skills only, no hooks/commands/agents) |
-
 | `awesome-design-md` (SKILL.md written locally) | VoltAgent/awesome-design-md |
 | `scrapegraph` | ScrapeGraphAI/just-scrape |
 
