@@ -19,3 +19,7 @@ Copied from public GitHub repos (shallow clones taken 2026-11-29). Each row pins
 
 - Some copied skills contain `hooks/`, `commands/` and `agents/` folders. Those scripts do not run unless a user wires them into their agent settings.
 - Not copied: garrytan/gstack and affaan-m/everything-claude-code (large harnesses; to live in a separate repo), the scrapegraph-ai Python library (install with pip).
+
+## External Claude skills
+
+- **MotionSites Web Builder** — [Official install for Claude Code and Claude Desktop](https://github.com/Motionsites-AI/claude-skill/blob/a57e6d245ec4982fd804db5ac38711569bdfd094/README.md#install). Install it directly from MotionSites. This catalog does not bundle the skill, example prompts, or media.
