@@ -1,6 +1,6 @@
 # Third-party skills
 
-Copied from public GitHub repos (shallow clones taken 2026-11-29). Each row pins the upstream commit the copy was taken from, so it can be diffed against upstream. Only text and code files were copied, mostly under 500 KB (images, video and other large assets left out). The copies have not been reviewed or run.
+Copied from public GitHub repos (shallow clones taken 2026-11-29). Each row pins the upstream commit the copy was taken from, so it can be diffed against upstream. Only text and code files were copied, mostly under 500 KB (images, video and other large assets left out). Unless a row says otherwise, the copies have not been reviewed or run.
 
 | Skills in `skills/` | Upstream | Commit |
 |---|---|---|
@@ -14,8 +14,9 @@ Copied from public GitHub repos (shallow clones taken 2026-11-29). Each row pins
 | `no-ai-slop` | petergyang/no-ai-slop | 000650b156983f5159695b441477f4e63b25dc85 |
 | `awesome-design-md` (`SKILL.md` written locally) | VoltAgent/awesome-design-md | fcc70284932276d085f01ef9f83edde90b1258cb |
 | `scrapegraph` | ScrapeGraphAI/just-scrape | a3d179ffe2695c5bb7aacffec2c6018d3d9f056e |
+| `verification-loop`, `deployment-patterns`, `security-review` (added 2026-12-28; read before copying, not run) | affaan-m/ECC | 88e768f5966094ce7ee163d205ce61c0a566ae31 |
 
 ## Notes
 
 - Some copied skills contain `hooks/`, `commands/` and `agents/` folders. Those scripts do not run unless a user wires them into their agent settings.
-- Not copied: garrytan/gstack and affaan-m/everything-claude-code (large harnesses; to live in a separate repo), the scrapegraph-ai Python library (install with pip).
+- Not copied: garrytan/gstack and the rest of affaan-m/ECC (large harnesses; to live in a separate repo), the scrapegraph-ai Python library (install with pip).
