@@ -5,7 +5,10 @@ Requires OAuth 2.0 authentication. Can ONLY access analytics for channels
 you own or manage. Competitor analytics are NOT accessible via any official API.
 
 Input: video ID(s), optional date range and metric list
-Output: JSON with views, watch time, AVD, CTR, impressions, subs gained, etc.
+Output: JSON with views, watch time, AVD, subs gained, etc.
+
+Thumbnail impressions and CTR are not requested here: Google offers them as bulk
+Reporting API reports. Read them from YouTube Studio instead.
 
 Usage:
     python execution/fetch_video_analytics.py VIDEO_ID
@@ -26,8 +29,6 @@ DEFAULT_METRICS = [
     "views",
     "estimatedMinutesWatched",
     "averageViewDuration",
-    "impressions",
-    "impressionClickThroughRate",
     "subscribersGained",
     "subscribersLost",
     "likes",
@@ -43,6 +44,10 @@ TRAFFIC_SOURCE_METRICS = [
 
 def fetch_video_metrics(service, channel_id, video_ids, start_date, end_date, metrics):
     """Fetch standard metrics for specified videos."""
+    # Reports with the video dimension must be sorted, and the sort metric has
+    # to be one of the requested metrics.
+    if "views" not in metrics:
+        metrics = ["views", *metrics]
     filters = f"video=={','.join(video_ids)}"
 
     try:
@@ -53,6 +58,7 @@ def fetch_video_metrics(service, channel_id, video_ids, start_date, end_date, me
             metrics=",".join(metrics),
             filters=filters,
             dimensions="video",
+            sort="-views",
             maxResults=200,
         ).execute()
     except Exception as e:
@@ -96,21 +102,28 @@ def fetch_daily_metrics(service, channel_id, video_ids, start_date, end_date):
     filters = f"video=={','.join(video_ids)}"
     daily_metrics = ["views", "estimatedMinutesWatched", "likes", "subscribersGained"]
 
+    page_size = 200
+    rows = []
     try:
-        response = service.reports().query(
-            ids=f"channel=={channel_id}",
-            startDate=start_date,
-            endDate=end_date,
-            metrics=",".join(daily_metrics),
-            filters=filters,
-            dimensions="day",
-            sort="day",
-            maxResults=200,
-        ).execute()
+        while True:
+            response = service.reports().query(
+                ids=f"channel=={channel_id}",
+                startDate=start_date,
+                endDate=end_date,
+                metrics=",".join(daily_metrics),
+                filters=filters,
+                dimensions="day",
+                sort="day",
+                maxResults=page_size,
+                startIndex=len(rows) + 1,
+            ).execute()
+            page = response.get("rows", [])
+            rows.extend(page)
+            if len(page) < page_size:
+                break
     except Exception as e:
         return {"error": str(e)}
 
-    rows = response.get("rows", [])
     headers = [h["name"] for h in response.get("columnHeaders", [])]
     return [dict(zip(headers, row)) for row in rows]
 

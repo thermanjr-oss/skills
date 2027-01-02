@@ -150,8 +150,8 @@ Not required. This skill runs as a single sequential workflow.
 
 ### A/B Testing Protocol
 - **Minimum test duration**: [Hours/days before statistical significance]
-- **Primary metric**: CTR (impressions click-through rate)
-- **Secondary metric**: AVD (to ensure clicks aren't misleading)
+- **Primary metric**: Watch time share (YouTube Studio's winning measure)
+- **Secondary metrics**: CTR and AVD (to explain differences in clicks and viewing)
 - **Sample size note**: [Minimum impressions before drawing conclusions]
 
 ---

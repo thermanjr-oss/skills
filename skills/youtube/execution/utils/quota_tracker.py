@@ -21,9 +21,19 @@ Usage:
 
 import argparse
 import json
+import os
 import sys
+import tempfile
+from contextlib import contextmanager
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+
+try:
+    import fcntl
+except ImportError:  # Windows
+    fcntl = None
+    import msvcrt
 
 TMP_DIR = Path.home() / ".claude" / ".tmp"
 DAILY_QUOTA = 10000
@@ -40,14 +50,36 @@ OPERATION_COSTS = {
     "videos.insert": 100,
 }
 
-PACIFIC_OFFSET = timedelta(hours=-8)  # PST (approximate; doesn't handle DST)
+try:
+    PACIFIC = ZoneInfo("America/Los_Angeles")
+except ZoneInfoNotFoundError:
+    # No time zone data (Windows without the tzdata package): PST, without DST
+    PACIFIC = timezone(timedelta(hours=-8))
 
 
 def _pacific_date():
     """Return current date in Pacific Time."""
-    utc_now = datetime.now(timezone.utc)
-    pacific_now = utc_now + PACIFIC_OFFSET
-    return pacific_now.strftime("%Y-%m-%d")
+    return datetime.now(PACIFIC).strftime("%Y-%m-%d")
+
+
+@contextmanager
+def _quota_lock():
+    """Hold an exclusive lock, so parallel scripts don't lose updates."""
+    TMP_DIR.mkdir(parents=True, exist_ok=True)
+    with open(TMP_DIR / "youtube_quota.lock", "a+") as f:
+        if fcntl:
+            fcntl.flock(f, fcntl.LOCK_EX)
+        else:
+            f.seek(0)
+            msvcrt.locking(f.fileno(), msvcrt.LK_LOCK, 1)
+        try:
+            yield
+        finally:
+            if fcntl:
+                fcntl.flock(f, fcntl.LOCK_UN)
+            else:
+                f.seek(0)
+                msvcrt.locking(f.fileno(), msvcrt.LK_UNLCK, 1)
 
 
 def _quota_file():
@@ -66,15 +98,21 @@ def _load_quota():
 
 
 def _save_quota(data):
-    """Save quota state."""
-    path = _quota_file()
-    with open(path, "w") as f:
-        json.dump(data, f, indent=2)
+    """Save quota state, replacing the file in one step."""
+    fd, tmp = tempfile.mkstemp(dir=TMP_DIR, suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w") as f:
+            json.dump(data, f, indent=2)
+        os.replace(tmp, _quota_file())
+    except BaseException:
+        os.unlink(tmp)
+        raise
 
 
 def get_remaining():
     """Return remaining quota units for today."""
-    data = _load_quota()
+    with _quota_lock():
+        data = _load_quota()
     return DAILY_QUOTA - data["consumed"]
 
 
@@ -83,7 +121,8 @@ def check_quota(operation=None, count=1):
 
     Returns dict with status, remaining units, and warning if applicable.
     """
-    data = _load_quota()
+    with _quota_lock():
+        data = _load_quota()
     remaining = DAILY_QUOTA - data["consumed"]
     used_pct = data["consumed"] / DAILY_QUOTA
 
@@ -127,20 +166,21 @@ def consume_quota(operation, count=1):
         return {"warning": f"Unknown operation '{operation}'. No quota consumed."}
 
     total_cost = cost * count
-    data = _load_quota()
-    remaining = DAILY_QUOTA - data["consumed"]
+    with _quota_lock():
+        data = _load_quota()
+        remaining = DAILY_QUOTA - data["consumed"]
 
-    if total_cost > remaining:
-        return {
-            "error": f"Quota exceeded. Need {total_cost} units, only {remaining} available.",
-            "remaining": remaining,
-            "consumed": data["consumed"],
-        }
+        if total_cost > remaining:
+            return {
+                "error": f"Quota exceeded. Need {total_cost} units, only {remaining} available.",
+                "remaining": remaining,
+                "consumed": data["consumed"],
+            }
 
-    data["consumed"] += total_cost
-    op_key = operation
-    data["operations"][op_key] = data["operations"].get(op_key, 0) + count
-    _save_quota(data)
+        data["consumed"] += total_cost
+        op_key = operation
+        data["operations"][op_key] = data["operations"].get(op_key, 0) + count
+        _save_quota(data)
 
     new_remaining = DAILY_QUOTA - data["consumed"]
     result = {
@@ -162,7 +202,8 @@ def consume_quota(operation, count=1):
 def reset_quota():
     """Force reset today's quota (for testing only)."""
     data = {"date": _pacific_date(), "consumed": 0, "operations": {}}
-    _save_quota(data)
+    with _quota_lock():
+        _save_quota(data)
     return {"status": "reset", "date": data["date"], "remaining": DAILY_QUOTA}
 
 

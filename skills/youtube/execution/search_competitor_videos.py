@@ -3,7 +3,7 @@ Search YouTube for videos by topic or from a competitor channel.
 
 Uses YouTube Data API v3 search.list (100 units per call — use sparingly).
 For competitor channel videos, prefer using the uploads playlist path via
-fetch_channel_data.py which costs only ~16 units instead of 100.
+fetch_channel_data.py which costs only ~4 units instead of 100.
 
 Note: Private metrics (retention, CTR, revenue) are NOT accessible for
 competitor channels via any official API. Only public data is returned.
@@ -66,7 +66,7 @@ def search_videos(service, query, channel_id=None, max_results=10,
         part="statistics,contentDetails",
         id=",".join(video_ids),
     ).execute()
-    consume_quota("videos.list", len(video_ids))
+    consume_quota("videos.list")  # 1 unit per request, not per video
 
     stats_map = {}
     for v in stats_response.get("items", []):
@@ -163,7 +163,7 @@ def main():
     if not quota_status.get("can_execute", True):
         print(json.dumps({
             "error": quota_status["error"],
-            "suggestion": "Use fetch_channel_data.py instead (~16 units) "
+            "suggestion": "Use fetch_channel_data.py instead (~4 units) "
                           "if you just need a channel's recent videos.",
         }), file=sys.stderr)
         sys.exit(1)

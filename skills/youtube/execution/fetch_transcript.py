@@ -1,10 +1,8 @@
 """
-Fetch video transcript/captions via multiple fallback methods.
+Fetch video transcript/captions with yt-dlp.
 
-Cascade:
-  1. YouTube Data API v3 captions (requires OAuth for own videos)
-  2. yt-dlp auto-subtitle extraction (if installed)
-  3. Graceful failure with instructions
+Uses uploaded captions when the video has them, otherwise automatic ones.
+Needs yt-dlp installed. No API key, sign-in or quota is used.
 
 Input: video ID or URL
 Output: JSON with transcript text, timestamps, language
@@ -66,6 +64,7 @@ def fetch_via_ytdlp(video_id, lang="en"):
         cmd = [
             ytdlp,
             "--skip-download",
+            "--write-subs",
             "--write-auto-sub",
             "--sub-lang", lang,
             "--sub-format", "vtt",
@@ -185,6 +184,16 @@ def segments_to_text(segments):
     return " ".join(seg["text"] for seg in segments)
 
 
+def format_result(data, fmt):
+    """Return the result with only the requested transcript format."""
+    result = {k: v for k, v in data.items() if k not in ("segments", "text")}
+    if fmt in ("segments", "both"):
+        result["segments"] = data["segments"]
+    if fmt in ("text", "both"):
+        result["text"] = segments_to_text(data["segments"])
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description="Fetch YouTube video transcript")
     parser.add_argument("video", help="Video ID or URL")
@@ -203,9 +212,10 @@ def main():
     if cache_path.exists():
         with open(cache_path) as f:
             cached = json.load(f)
-        cached["_cached"] = True
-        print(json.dumps(cached, indent=2))
-        return
+        if "segments" in cached:
+            cached["_cached"] = True
+            print(json.dumps(format_result(cached, args.format), indent=2))
+            return
 
     # Try yt-dlp (most reliable for public videos, no API quota cost)
     segments, error = fetch_via_ytdlp(video_id, args.lang)
@@ -217,18 +227,14 @@ def main():
             "method": "yt-dlp",
             "segment_count": len(segments),
             "fetched_at": datetime.now().isoformat(),
+            "segments": segments,
         }
 
-        if args.format in ("segments", "both"):
-            result["segments"] = segments
-        if args.format in ("text", "both"):
-            result["text"] = segments_to_text(segments)
-
-        # Cache
+        # Cache the segments whatever the format, so any format can be served
         with open(cache_path, "w") as f:
             json.dump(result, f, indent=2)
 
-        print(json.dumps(result, indent=2))
+        print(json.dumps(format_result(result, args.format), indent=2))
         return
 
     # All methods failed

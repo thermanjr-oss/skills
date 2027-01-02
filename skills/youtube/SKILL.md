@@ -192,20 +192,23 @@ See `sub-skills/thumbnail.md` for prompt engineering guidelines.
 
 ## Execution Scripts
 
-Scripts require YouTube API credentials. Before calling any script:
-1. Check if `YOUTUBE_API_KEY` environment variable exists
-2. If missing, provide the user with setup instructions instead of failing silently
-3. For Analytics API scripts, check OAuth token exists
+Each script needs different credentials. Check only what the script you are calling needs:
+- `fetch_transcript.py`: none, only `yt-dlp` installed.
+- `fetch_channel_data.py`, `search_competitor_videos.py`: an API key, from `YOUTUBE_API_KEY` or
+  `~/.claude/youtube-credentials.json`. Check with `execution/utils/youtube_auth.py --check api_key`.
+- `fetch_video_analytics.py`: OAuth. Check with `execution/utils/youtube_auth.py --check oauth`.
+  `needs_auth` is fine: the script opens a browser for the first sign-in. Only `missing` needs setup.
 
-If credentials are absent, fall back to asking the user to provide data manually
+If something is missing, give the user the setup instructions instead of failing silently.
+If they can't set it up, fall back to asking the user to provide data manually
 (e.g., paste YouTube Studio screenshots or describe their metrics).
 
 | Script | Purpose | Quota Cost |
 |--------|---------|-----------|
-| `execution/fetch_channel_data.py` | Channel stats + last N videos via Data API v3 | ~16 units |
+| `execution/fetch_channel_data.py` | Channel stats + last N videos via Data API v3 | ~4 units |
 | `execution/fetch_video_analytics.py` | Private analytics (own channel, OAuth) | ~5 units |
 | `execution/search_competitor_videos.py` | Search competitor videos (expensive) | 100 units/search |
-| `execution/fetch_transcript.py` | Video transcript extraction | 1-2 units |
+| `execution/fetch_transcript.py` | Video transcript extraction (yt-dlp) | 0 units |
 | `execution/utils/quota_tracker.py` | Tracks 10K unit/day quota | 0 units |
 | `execution/utils/youtube_auth.py` | API key + OAuth handler | 0 units |
 

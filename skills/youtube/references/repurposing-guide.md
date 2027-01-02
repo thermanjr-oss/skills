@@ -143,7 +143,7 @@
 | Tool | Use Case |
 |------|----------|
 | `/youtube competitor` | Keyword, format and audience gap analysis with outlier detection |
-| `execution/fetch_channel_data.py` | Competitor channel stats and recent videos (~16 Data API units) |
+| `execution/fetch_channel_data.py` | Competitor channel stats and recent videos (~4 Data API units) |
 | `execution/search_competitor_videos.py --flag-outliers` | Flags videos at 3x+ channel average (100 Data API units per search) |
 | YouTube Analytics | "What your audience watches" report (own channel) |
 

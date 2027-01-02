@@ -2,7 +2,7 @@
 Fetch public channel data via YouTube Data API v3.
 
 Uses the uploads playlist path (channels.list → playlistItems.list → videos.list)
-to avoid expensive search.list calls. Total cost: ~16 units for channel + 10 videos.
+to avoid expensive search.list calls. Total cost: ~4 units for channel + 10 videos.
 
 Input: channel ID, handle (@username), or channel URL
 Output: JSON with channel stats and top N videos
@@ -68,7 +68,9 @@ def resolve_channel_id(service, parsed):
     if parsed["type"] == "id":
         return parsed["value"]
 
-    if parsed["type"] == "handle":
+    # The API can't look up legacy /c/ names, so try the same name as a handle.
+    # main() adds a warning, since the two can belong to different channels.
+    if parsed["type"] in ("handle", "custom_url"):
         response = service.channels().list(
             part="id", forHandle=parsed["value"].lstrip("@")
         ).execute()
@@ -77,14 +79,14 @@ def resolve_channel_id(service, parsed):
         if items:
             return items[0]["id"]
 
-    if parsed["type"] in ("custom_url", "username"):
-        response = service.search().list(
-            part="id", q=parsed["value"], type="channel", maxResults=1
+    if parsed["type"] == "username":
+        response = service.channels().list(
+            part="id", forUsername=parsed["value"]
         ).execute()
-        consume_quota("search.list")
+        consume_quota("channels.list")
         items = response.get("items", [])
         if items:
-            return items[0]["id"]["channelId"]
+            return items[0]["id"]
 
     return None
 
@@ -160,7 +162,7 @@ def fetch_recent_videos(service, uploads_playlist_id, max_results=10):
             part="snippet,statistics,contentDetails",
             id=",".join(batch),
         ).execute()
-        consume_quota("videos.list", len(batch))
+        consume_quota("videos.list")  # 1 unit per request, not per video
 
         for v in response.get("items", []):
             snippet = v.get("snippet", {})
@@ -202,7 +204,9 @@ def main():
     parsed = parse_channel_input(args.channel)
     cache_key = parsed["value"].replace("/", "_").replace("@", "")
     today = datetime.now().strftime("%Y-%m-%d")
-    cache_path = TMP_DIR / f"channel_{cache_key}_{today}.json"
+    cache_path = TMP_DIR / (
+        f"channel_{parsed['type']}_{cache_key}_{args.videos}_{today}.json"
+    )
 
     if cache_path.exists() and not args.no_cache:
         with open(cache_path) as f:
@@ -243,6 +247,11 @@ def main():
         "fetched_at": datetime.now().isoformat(),
         "quota_consumed": estimated_cost,
     }
+    if parsed["type"] == "custom_url":
+        result["warning"] = (
+            f"Legacy /c/ URL looked up as the handle @{parsed['value']}. "
+            "Confirm this is the intended channel."
+        )
 
     # Cache result
     TMP_DIR.mkdir(parents=True, exist_ok=True)
