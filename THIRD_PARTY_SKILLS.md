@@ -15,7 +15,7 @@ Copied from public GitHub repos (shallow clones taken 2026-11-29). Each row pins
 | `awesome-design-md` (`SKILL.md` written locally) | VoltAgent/awesome-design-md | fcc70284932276d085f01ef9f83edde90b1258cb |
 | `scrapegraph` | ScrapeGraphAI/just-scrape | a3d179ffe2695c5bb7aacffec2c6018d3d9f056e |
 | All 329 skills from ECC's `skills/` (added 2026-12-28; `verification-loop`, `deployment-patterns`, `security-review` read, the rest only pattern-scanned; none run). License: `LICENSE-ECC` | affaan-m/ECC | 88e768f5966094ce7ee163d205ce61c0a566ae31 |
-| `youtube` (from `skills/claude-youtube`; added 2027-01-02; `SKILL.md` and all scripts read, sub-skills, references and templates only pattern-scanned). License: `skills/youtube/LICENSE` | AgriciDaniel/claude-youtube | 22bd7fe097365dc814d0f20214a3325708dc091c |
+| `youtube` (from `skills/claude-youtube`; added 2027-01-02; `SKILL.md` and all scripts read, sub-skills, references and templates only pattern-scanned; changed locally: `youtube_auth.py` saves the OAuth token readable only by its owner). License: `skills/youtube/LICENSE` | AgriciDaniel/claude-youtube | 22bd7fe097365dc814d0f20214a3325708dc091c |
 
 ## Notes
 
